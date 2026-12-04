@@ -15,3 +15,7 @@ npm-debug.log*
 .next/
 out/
 .env*.local
+tsconfig.tsbuildinfo
+
+# Logs locais de subagentes agendados
+logs/
