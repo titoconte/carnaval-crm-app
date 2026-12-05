@@ -130,15 +130,21 @@ def execute_synthesis_cycle(
     raw_dir: str = "data/bicharada/raw",
     checkpoint_path: str = "data/bicharada/checkpoint.json",
     reports_dir: str = "data/bicharada/reports",
-    run_date: Optional[datetime] = None
+    run_date: Optional[datetime] = None,
+    cutoff_date: Optional[datetime] = None
 ) -> Dict[str, Any]:
     """
     Executa o ciclo completo de síntese: carrega dados, gera o documento e atualiza o checkpoint.
+    Quando `cutoff_date` não é informado, utiliza a meia-noite da data de execução (`run_date`)
+    para garantir determinismo em execuções retroativas e testes automatizados.
     """
     os.makedirs(reports_dir, exist_ok=True)
     dt = run_date or datetime.now(timezone.utc)
+    effective_cutoff = cutoff_date or datetime(
+        dt.year, dt.month, dt.day, 0, 0, 0, tzinfo=dt.tzinfo or timezone.utc
+    )
 
-    batch = prepare_batch(raw_dir, checkpoint_path)
+    batch = prepare_batch(raw_dir, checkpoint_path, cutoff_date=effective_cutoff)
     report_content = generate_markdown_report(batch["messages"], dt)
 
     timestamp_slug = dt.strftime("%Y-%m-%d_%Hh%M")
