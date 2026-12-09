@@ -88,4 +88,15 @@ describe('Governança da Arquitetura Padrão de Subagentes (Bloco Bicharada)', (
     assert.match(uxRunner, /--print/);
     assert.match(uxInstaller, /Bicharada-UX-UI-Auditor/);
   });
+
+  it('deve conectar o po-orchestrator ao Obsidian (Read & Write), lista ClickUp da Bicharada e Telegram Dual Mode', () => {
+    const poSkill = readRepoFile('.agents', 'skills', 'po-orchestrator', 'SKILL.md');
+
+    assert.match(poSkill, /Obsidian mirror \(Read & Write\)/);
+    assert.match(poSkill, /obsidian\\Bicharada\\00-INDEX\.md/);
+    assert.match(poSkill, /obsidian\\Bicharada\\04-Planos-PO\\/);
+    assert.match(poSkill, /ClickUp Connected List/);
+    assert.match(poSkill, /1700900000000536/);
+    assert.match(poSkill, /Telegram Dual Mode/);
+  });
 });
