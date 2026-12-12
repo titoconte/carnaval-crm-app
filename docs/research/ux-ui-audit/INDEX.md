@@ -4,4 +4,4 @@ Relatórios semanais de auditoria UX/UI ao vivo em `https://carnaval-crm-app.ver
 
 | Data | Auditoria | Ambiente | Espelho Obsidian | Decisão PO (`po-orchestrator`) |
 | :--- | :--- | :--- | :--- | :--- |
-| — | *Aguardando primeira rodada agendada (sexta-feira às 13h00)* | `https://carnaval-crm-app.vercel.app` | `Bicharada/03-Auditorias-UX-UI/` | — |
+| 2026-12-11 | [2026-12-11-ux-ui-audit.md](2026-12-11-ux-ui-audit.md) | `https://carnaval-crm-app.vercel.app` | `Bicharada/03-Auditorias-UX-UI/2026-12-11-ux-ui-audit.md` | **PROPOR** — [2026-12-11-plano-po-ux-mobile-wcag-e-acesso-publico.md](../../plans/2026-12-11-plano-po-ux-mobile-wcag-e-acesso-publico.md) (`AGUARDANDO APROVAÇÃO`) |

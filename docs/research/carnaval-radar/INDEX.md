@@ -4,4 +4,4 @@ Relatórios semanais produzidos pelo agente `carnaval-research-radar` (quintas-f
 
 | Data | Relatório | Espelho Obsidian | Decisão PO (`po-orchestrator`) |
 | :--- | :--- | :--- | :--- |
-| — | *Aguardando primeira rodada agendada (quinta-feira às 13h00)* | `Bicharada/02-Pesquisas/` | — |
+| 2026-12-11 | [2026-12-11-carnaval-radar.md](2026-12-11-carnaval-radar.md) | `Bicharada/02-Pesquisas/2026-12-11-carnaval-radar.md` | **PROPOR** — [2026-12-11-plano-po-blob-client-upload-e-limpeza-neon.md](../../plans/2026-12-11-plano-po-blob-client-upload-e-limpeza-neon.md) (`AGUARDANDO APROVAÇÃO`) |
