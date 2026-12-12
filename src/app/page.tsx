@@ -77,9 +77,9 @@ import {
  * Estilo Fanzine Vintage, Lambe-lambe e Quadro de Cortiça.
  * 
  * Níveis de Acesso:
- * - Público (visitante anônimo): Visualiza 5 abas (Inscrições, Calendário, Rifas, Repertório, Documentos).
+ * - Público (visitante anônimo): Visualiza 3 abas (Ficha de Inscrição, Rifas, Repertório) em modo consulta + envio de inscrição.
  * - Bicho (integrante): Visualiza as 11 abas completas com interações operacionais normais.
- * - Coordenador: Acesso total a todas as 11 abas, edição de datas, finanças e gestão de usuários.
+ * - Coordenador: Acesso total a todas as 11 abas, lista de presença, curadoria musical, edição de datas, finanças e gestão de usuários.
  */
 export default function Home() {
   // Usuários do sistema e Sessão de autenticação
@@ -327,8 +327,9 @@ export default function Home() {
       console.error('Erro ao salvar LocalStorage:', e);
     }
 
-    // Só envia para o banco após a leitura inicial ter completado e se o banco estiver ativo
-    if (!dbConnected || !dadosCarregadosDoBanco) return;
+    // Só envia o lote completo para o banco após a leitura inicial, com banco ativo e sessão autenticada
+    // (evita que visitantes públicos sobrescrevam o estado compartilhado no Postgres)
+    if (!dbConnected || !dadosCarregadosDoBanco || isPublico) return;
 
     const timer = setTimeout(() => {
       setDbSyncing(true);
@@ -347,6 +348,7 @@ export default function Home() {
             inscritos,
             integrantes,
             musicas,
+            convencoes,
             letrasCifras,
             enquetes,
             eventos,
@@ -364,17 +366,19 @@ export default function Home() {
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, [usuarios, macrotarefas, movimentosBar, bilhetesRifa, rifas, vendasRifas, inscritos, integrantes, musicas, letrasCifras, enquetes, eventos, documentos, cores, artes, postsInstagram, configInstagram, temaAno, convencoes, dbConnected, dadosCarregadosDoBanco]);
+  }, [usuarios, macrotarefas, movimentosBar, bilhetesRifa, rifas, vendasRifas, inscritos, integrantes, musicas, letrasCifras, enquetes, eventos, documentos, cores, artes, postsInstagram, configInstagram, temaAno, convencoes, dbConnected, dadosCarregadosDoBanco, isPublico]);
 
   /**
    * Atualiza as tarefas no estado da aplicação e persiste IMEDIATAMENTE no banco de dados.
    * Garante que a informação de tarefas exista APENAS no banco de dados e nunca no LocalStorage.
+   * Restrito a usuários autenticados (bicho ou coordenador).
    * 
    * @param acao - Nova lista de tarefas ou função modificadora funcional
    */
   const handleAtualizarTarefas = useCallback((
     acao: TarefaPostIt[] | ((prev: TarefaPostIt[]) => TarefaPostIt[])
   ) => {
+    if (isPublico) return;
     setTarefas(prev => {
       const novasTarefas = typeof acao === 'function' ? acao(prev) : acao;
 
@@ -392,16 +396,18 @@ export default function Home() {
 
       return novasTarefas;
     });
-  }, []);
+  }, [isPublico]);
 
   /**
    * Atualiza a lista de integrantes do elenco no estado da aplicação e sincroniza no banco de dados.
+   * Restrito a usuários autenticados (bicho ou coordenador).
    * 
    * @param acao - Nova lista de integrantes ou função modificadora funcional
    */
   const handleAtualizarIntegrantes = useCallback((
     acao: Integrante[] | ((prev: Integrante[]) => Integrante[])
   ) => {
+    if (isPublico) return;
     setIntegrantes(prev => {
       const novosIntegrantes = typeof acao === 'function' ? acao(prev) : acao;
 
@@ -418,6 +424,33 @@ export default function Home() {
       });
 
       return novosIntegrantes;
+    });
+  }, [isPublico]);
+
+  /**
+   * Atualiza a lista de inscritos do edital e persiste imediatamente apenas a chave 'inscritos'
+   * no banco de dados, permitindo que o público envie fichas sem disparar sync em lote de outros domínios.
+   *
+   * @param acao - Nova lista de inscritos ou função modificadora funcional
+   */
+  const handleAtualizarInscritos = useCallback((
+    acao: InscritoBloco[] | ((prev: InscritoBloco[]) => InscritoBloco[])
+  ) => {
+    setInscritos(prev => {
+      const novosInscritos = typeof acao === 'function' ? acao(prev) : acao;
+
+      fetch('/api/db/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: 'inscritos',
+          data: novosInscritos
+        })
+      }).catch(err => {
+        console.error('Erro ao sincronizar inscritos no banco de dados:', err);
+      });
+
+      return novosInscritos;
     });
   }, []);
 
@@ -766,11 +799,26 @@ export default function Home() {
   };
 
   /**
-   * Promove uma tarefa do mural para a aba de Tarefas em Andamento (Desfile) ao acionar Equipe Pronta.
+   * Promove uma tarefa do mural para a aba de Tarefas em Andamento (Desfile) ao acionar Equipe Pronta,
+   * persistindo tanto as macrotarefas quanto a remoção da tarefa imediatamente no banco de dados.
    */
   const handlePromoverTarefaParaDesfile = (tarefa: TarefaPostIt) => {
+    if (isPublico) return;
     const novaMacro = converterTarefaEmMacrotarefa(tarefa);
-    setMacrotarefas(prev => [novaMacro, ...prev]);
+    setMacrotarefas(prev => {
+      const atualizadas = [novaMacro, ...prev];
+      fetch('/api/db/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: 'macrotarefas',
+          data: atualizadas
+        })
+      }).catch(err => {
+        console.error('Erro ao sincronizar macrotarefas no banco de dados:', err);
+      });
+      return atualizadas;
+    });
     handleAtualizarTarefas(prev => prev.filter(t => t.id !== tarefa.id));
     setActiveTab('desfile');
   };
@@ -816,7 +864,7 @@ export default function Home() {
         {activeTab === 'calendario' && !isPublico && (
           <CalendarView
             eventos={eventos}
-            setEventos={setEventos}
+            setEventos={isAdmin ? setEventos : undefined}
             isAdmin={isAdmin}
             integrantes={isAdmin ? integrantes : []}
             presencas={isAdmin ? presencas : []}
@@ -841,6 +889,8 @@ export default function Home() {
           <RepertoireVoting
             musicas={musicas}
             setMusicas={setMusicas}
+            convencoes={convencoes}
+            setConvencoes={setConvencoes}
             isAdmin={isAdmin}
             isPublico={isPublico}
             onOpenLetras={() => setActiveTab('letras')}
@@ -874,11 +924,11 @@ export default function Home() {
         {activeTab === 'inscricao' && (
           <JoinForm
             inscritos={inscritos}
-            setInscritos={setInscritos}
+            setInscritos={handleAtualizarInscritos}
             onAddIntegrante={handleAddIntegrante}
             isAdmin={isAdmin}
-            usuarios={usuarios}
-            setUsuarios={setUsuarios}
+            usuarios={isAdmin ? usuarios : []}
+            setUsuarios={isAdmin ? setUsuarios : undefined}
             usuarioLogado={usuarioLogado}
           />
         )}

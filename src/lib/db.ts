@@ -18,6 +18,39 @@ let schemaInitialized = false;
 let fatoPresencaInitialized = false;
 
 /**
+ * Chaves restritas que possuem tabela dedicada e controle de acesso próprio
+ * (ex: 'presencas' reside exclusivamente em fato_presenca_eventos via /api/presencas).
+ */
+const CHAVES_RESTRITAS_SYNC = new Set(['presencas']);
+
+/**
+ * Verifica se uma chave pertence a um domínio restrito que não pode trafegar
+ * pelo endpoint genérico /api/db/sync.
+ *
+ * @param key - Nome da chave de estado solicitada
+ * @returns Verdadeiro se a chave for bloqueada no sync genérico
+ */
+export function isChaveRestritaSync(key: string): boolean {
+  return CHAVES_RESTRITAS_SYNC.has(key.trim().toLowerCase());
+}
+
+/**
+ * Remove chaves restritas de um dicionário de estados antes de devolvê-lo ao cliente.
+ *
+ * @param estados - Mapa de estados recuperado da tabela bloco_state
+ * @returns Cópia sanitizada sem chaves de tabelas restritas
+ */
+export function sanitizarEstadosSync(estados: Record<string, any>): Record<string, any> {
+  const limpo: Record<string, any> = {};
+  for (const [key, value] of Object.entries(estados || {})) {
+    if (!isChaveRestritaSync(key)) {
+      limpo[key] = value;
+    }
+  }
+  return limpo;
+}
+
+/**
  * DDL oficial da tabela fato de presenças em ensaios e reuniões do calendário.
  * Armazena as chaves dimensionais (evento_id e integrante_id) com snapshot do elenco
  * para consultas analíticas e restrição de unicidade por evento/integrante.
