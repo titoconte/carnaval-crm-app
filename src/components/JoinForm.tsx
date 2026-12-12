@@ -48,8 +48,9 @@ export default function JoinForm({
   setUsuarios,
   usuarioLogado = null
 }: JoinFormProps) {
-  // Controle de sub-aba: Formulário ou Gestão
+  // Controle de sub-aba: Formulário ou Gestão (sempre força 'formulario' se não for coordenador)
   const [subTab, setSubTab] = useState<'formulario' | 'inscritos'>('formulario');
+  const subTabAtiva: 'formulario' | 'inscritos' = isAdmin ? subTab : 'formulario';
 
   // Modal de Gestão de Usuários (exclusivo coordenação)
   const [modalUsuariosOpen, setModalUsuariosOpen] = useState(false);
@@ -100,9 +101,11 @@ export default function JoinForm({
   };
 
   /**
-   * Altera a decisão de aceite ou recusa do candidato e, em caso de aprovação, adiciona ao elenco oficial.
+   * Altera a decisão de aceite ou recusa do candidato (exclusivo coordenação)
+   * e, em caso de aprovação, adiciona ao elenco oficial.
    */
   const handleDecisao = (inscrito: InscritoBloco, novoStatus: 'Aprovado' | 'Recusado') => {
+    if (!isAdmin) return;
     const atualizados = atualizarStatusInscrito(inscritos, inscrito.id, novoStatus);
     setInscritos(atualizados);
 
@@ -198,7 +201,7 @@ export default function JoinForm({
       </div>
 
       {/* PARTE 1: FORMULÁRIO DE INSCRIÇÃO (Aberto a todos) */}
-      {subTab === 'formulario' && (
+      {subTabAtiva === 'formulario' && (
         <div className="max-w-lg mx-auto vintage-card p-6 sm:p-8">
           <div className="text-center mb-6">
             <span className="stamp stamp-open text-xs mb-2">Edital Aberto 2027</span>
@@ -327,7 +330,7 @@ export default function JoinForm({
       )}
 
       {/* PARTE 2: TABELA DE GESTÃO DE INSCRITOS (Exclusivo Coordenação) */}
-      {isAdmin && subTab === 'inscritos' && (
+      {isAdmin && subTabAtiva === 'inscritos' && (
         <div className="space-y-3">
           {/* Barra de Filtros e Busca */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-2 border-[#1E1B2E] p-3 shadow-[2px_2px_0px_#1E1B2E]">

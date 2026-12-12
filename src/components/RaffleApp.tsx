@@ -84,10 +84,10 @@ export default function RaffleApp({
   const metaTotal = currentRifa.quantidadeNumeros * currentRifa.precoNumero;
 
   /**
-   * Alterna a seleção de um número para compra pelo folião.
+   * Alterna a seleção de um número para compra pelo folião autenticado (bloqueado em modo público).
    */
   const toggleSelectNumber = (num: number) => {
-    if (vendasEncerradas) return;
+    if (isPublico || vendasEncerradas) return;
     const bilhete = vendasDaRifa.find(b => b.numero === num);
     if (!bilhete || bilhete.status === 'Pago') return;
 
@@ -99,10 +99,10 @@ export default function RaffleApp({
   };
 
   /**
-   * Abre o modal de checkout caso haja números selecionados.
+   * Abre o modal de checkout caso haja números selecionados por um integrante autenticado.
    */
   const handleAbrirCheckout = () => {
-    if (selectedNumbers.length === 0 || vendasEncerradas) return;
+    if (isPublico || selectedNumbers.length === 0 || vendasEncerradas) return;
     setModalCheckout(true);
   };
 
@@ -117,10 +117,11 @@ export default function RaffleApp({
 
   /**
    * Conclui a reserva de números, salvando na tabela fato de vendas e gerando o link do WhatsApp.
+   * Bloqueado em modo consulta pública.
    */
   const handleFinalizarReserva = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nomeComprador.trim() || !whatsComprador.trim() || selectedNumbers.length === 0) return;
+    if (isPublico || !nomeComprador.trim() || !whatsComprador.trim() || selectedNumbers.length === 0) return;
 
     if (vendasEncerradas) {
       alert('Prazo de vendas para esta rifa já se encerrou (limite de 1 dia após a data final ultrapassado).');
@@ -218,11 +219,11 @@ export default function RaffleApp({
   };
 
   /**
-   * Salva a criação de uma nova rifa pelo administrador.
+   * Salva a criação de uma nova rifa exclusivamente pelo coordenador (isAdmin).
    */
   const handleCriarNovaRifa = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formTitulo.trim() || !formCoordenador.trim() || !formDataLimite) return;
+    if (!isAdmin || !formTitulo.trim() || !formCoordenador.trim() || !formDataLimite) return;
 
     const premios: PremioRifa[] = formDescritivosPremios.map((desc, idx) => ({
       posicao: idx + 1,

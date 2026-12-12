@@ -85,11 +85,12 @@ export default function RosterView({ integrantes, setIntegrantes, isAdmin = fals
   };
 
   /**
-   * Remove um integrante do elenco oficial com pedido de confirmação.
+   * Remove um integrante do elenco oficial com pedido de confirmação (exclusivo coordenação).
    * 
    * @param id - Identificador do integrante a ser excluído
    */
   const handleRemoverIntegrante = (id: string) => {
+    if (!isAdmin) return;
     const alvo = integrantes.find(i => i.id === id);
     if (!alvo) return;
 

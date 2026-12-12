@@ -373,12 +373,14 @@ export default function RepertoireVoting({
   };
 
   /**
-   * Gerencia upload de múltiplos arquivos locais para repertório ou convenções.
+   * Gerencia upload de múltiplos arquivos locais para repertório ou convenções
+   * (restrito a usuários autenticados).
    */
   const handleUploadArquivos = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setter: React.Dispatch<React.SetStateAction<ArquivoAnexoRepertorio[]>>
   ) => {
+    if (isPublico) return;
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
@@ -483,11 +485,12 @@ export default function RepertoireVoting({
   };
 
   /**
-   * Submete a sugestão de música com múltiplos links do YouTube e arquivos.
+   * Submete a sugestão de música com múltiplos links do YouTube e arquivos
+   * (restrito a usuários autenticados).
    */
   const handleAddSong = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!novoTitulo.trim()) return;
+    if (isPublico || !novoTitulo.trim()) return;
 
     const linksValidos = novoLinksYoutube.filter(l => l.url && l.url.trim().length > 0);
 

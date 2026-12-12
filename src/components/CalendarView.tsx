@@ -167,9 +167,10 @@ export default function CalendarView({
     : eventos.filter(e => e.tipo === filtro);
 
   /**
-   * Abre o modal para cadastrar uma nova data no calendário oficial.
+   * Abre o modal para cadastrar uma nova data no calendário oficial (exclusivo coordenação).
    */
   const handleAbrirNovo = () => {
+    if (!isAdmin) return;
     setEventoEmEdicao(null);
     setFormData('');
     setFormDiaSemana('');
@@ -184,6 +185,7 @@ export default function CalendarView({
    * Abre o modal com os dados de um evento existente para edição pela coordenação.
    */
   const handleAbrirEditar = (ev: EventoCalendario) => {
+    if (!isAdmin) return;
     setEventoEmEdicao(ev);
     setFormData(ev.data);
     setFormDiaSemana(ev.diaSemana);
@@ -224,7 +226,7 @@ export default function CalendarView({
    * e limpa os registros de presença vinculados na tabela fato.
    */
   const handleExcluir = (ev: EventoCalendario) => {
-    if (!setEventos) return;
+    if (!isAdmin || !setEventos) return;
     const confirmou = window.confirm(`Deseja realmente excluir a data "${ev.tipo} - ${ev.data}" do calendário oficial?`);
     if (confirmou) {
       setEventos(prev => removerEventoCalendario(prev, ev.id));
@@ -235,11 +237,11 @@ export default function CalendarView({
   };
 
   /**
-   * Salva a inclusão ou edição da data e atualiza o estado geral.
+   * Salva a inclusão ou edição da data e atualiza o estado geral (exclusivo coordenação).
    */
   const handleSalvar = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!setEventos) return;
+    if (!isAdmin || !setEventos) return;
     if (!formData.trim() || !formLocal.trim()) {
       alert('Por favor, informe ao menos a data e o local do evento.');
       return;
